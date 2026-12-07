@@ -5,7 +5,7 @@ import PageTransition from '../components/PageTransition';
 import SEO from '../components/SEO';
 
 const SUGGESTIONS = [
-  { label: 'Case studies', to: '/work', note: 'Four products, all live' },
+  { label: 'Case studies', to: '/work', note: 'Five products, all live' },
   { label: 'Services', to: '/services', note: 'What I take on, and what it costs' },
   { label: 'Contact', to: '/contact', note: 'Reply within one working day' },
 ];

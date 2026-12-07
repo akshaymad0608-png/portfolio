@@ -19,6 +19,7 @@ import Home from './pages/Home';
 
 const Services = lazy(() => import('./pages/Services'));
 const Work = lazy(() => import('./pages/Work'));
+const CaseStudy = lazy(() => import('./pages/CaseStudy'));
 const About = lazy(() => import('./pages/About'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Blog = lazy(() => import('./pages/Blog'));
@@ -115,6 +116,7 @@ const App: React.FC = () => {
               <Route path="/" element={<Home />} />
               <Route path="/services" element={<Services />} />
               <Route path="/work" element={<Work />} />
+              <Route path="/work/:slug" element={<CaseStudy />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/blog" element={<Blog />} />
