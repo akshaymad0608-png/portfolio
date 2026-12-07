@@ -126,6 +126,15 @@ const AISystems: React.FC<AISystemsProps> = ({ limit, detailed = false, heading 
                       ))}
                     </div>
 
+                    {project.slug && (
+                      <Link
+                        to={`/work/${project.slug}`}
+                        className="mt-6 inline-flex min-h-[28px] w-fit items-center gap-2 py-1 text-[15px] font-semibold text-text hover:text-wire"
+                      >
+                        Read the case study
+                      </Link>
+                    )}
+
                     {project.link && (
                       <motion.a
                         href={project.link}

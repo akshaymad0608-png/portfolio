@@ -15,6 +15,8 @@ export interface Project {
   icon?: any;
   stat?: string;
   elementId?: string;
+  /** URL slug of this product's case-study page, /work/<slug>. */
+  slug?: string;
 }
 
 export interface AIPortfolioAgent {

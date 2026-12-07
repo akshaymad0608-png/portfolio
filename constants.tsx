@@ -245,7 +245,8 @@ export const PROJECTS: Project[] = [
     image: "/work/ai-master-tools.webp",
     icon: Wrench,
     stat: "650+ AI TOOLS",
-    elementId: "ai-master-tool"
+    elementId: "ai-master-tool",
+    slug: "ai-master-tools"
   },
   {
     id: 2,
@@ -262,7 +263,8 @@ export const PROJECTS: Project[] = [
     image: "/work/quickresume.webp",
     icon: FileText,
     stat: "ATS-OPTIMIZED",
-    elementId: "quickresume"
+    elementId: "quickresume",
+    slug: "quickresume"
   },
   {
     id: 3,
@@ -279,7 +281,8 @@ export const PROJECTS: Project[] = [
     icon: Crop,
     image: "/work/photo-resizer.webp",
     stat: "100% IN-BROWSER",
-    elementId: "photo-resizer"
+    elementId: "photo-resizer",
+    slug: "photo-resizer"
   },
   {
     id: 4,
@@ -296,7 +299,8 @@ export const PROJECTS: Project[] = [
     image: "/work/fitsmart.webp",
     icon: HeartPulse,
     stat: "6 FREE CALCULATORS",
-    elementId: "smartfit"
+    elementId: "smartfit",
+    slug: "fitsmart"
   },
   {
     id: 5,
@@ -313,7 +317,8 @@ export const PROJECTS: Project[] = [
     image: "/work/rosetta.webp",
     icon: Languages,
     stat: "40+ LANGUAGES",
-    elementId: "language-translator"
+    elementId: "language-translator",
+    slug: "rosetta-translator"
   }
 ];
 

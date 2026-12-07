@@ -636,6 +636,14 @@ const readDiagrams = () => {
 
 const DIAGRAMS = readDiagrams();
 
+// The five products on /work, read from the same constants.tsx the page renders.
+// The icons are components, which do not exist here, so each is read as null.
+const PROJECTS = (() => {
+  const src = readFileSync(join(root, 'constants.tsx'), 'utf8');
+  const icons = [...new Set([...src.matchAll(/icon:\s*([A-Za-z0-9_]+)/g)].map((m) => m[1]))];
+  return readLiteral('constants.tsx', 'PROJECTS', Object.fromEntries(icons.map((n) => [n, null])));
+})();
+
 // The books on /books, read from the same lib/books.ts the page renders.
 const BOOKS = readLiteral('lib/books.ts', 'BOOKS');
 
@@ -756,6 +764,23 @@ const buildBody = (route) => {
         .join('')}</ul><p><a href="/blog">All writing</a></p>`
     : '';
 
+  // A case-study page: the same fields /work/<slug> renders, as plain HTML.
+  const study = route.caseStudy ? PROJECTS.find((p) => p.slug === route.caseStudy) : null;
+  if (route.caseStudy && !study) throw new Error(`no PROJECTS entry has slug ${route.caseStudy}`);
+  const studyHtml = study
+    ? [
+        `<h2>The problem</h2><p>${esc(study.problem)}</p>`,
+        `<h2>What I built</h2><p>${esc(study.solution)}</p>`,
+        `<h2>What it does</h2><ul>${study.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`,
+        `<h2>The result</h2><p>${esc(study.results)}</p>`,
+        `<h2>Built with</h2><p>${esc(study.tech.join(', '))}.</p>`,
+        study.link ? `<p><a href="${esc(study.link)}">Open ${esc(study.title)}</a></p>` : '',
+        `<h2>More case studies</h2><ul>${PROJECTS.filter((p) => p.slug && p.slug !== study.slug)
+          .map((p) => `<li><a href="/work/${esc(p.slug)}">${esc(p.title)}</a> — ${esc(p.description)}</li>`)
+          .join('')}</ul><p><a href="/work">All case studies</a></p>`,
+      ].join('')
+    : '';
+
   const booksHtml = route.books
     ? `<h2>The books in full</h2>${BOOKS.map(
         (b) =>
@@ -789,6 +814,7 @@ const buildBody = (route) => {
         ${postFaqHtml}
         ${relatedHtml}
         ${booksHtml}
+        ${studyHtml}
         <p>Akshay Mahajan — full-stack &amp; AI web developer, Surat, Gujarat, India.
           <a href="mailto:akshaymad0608@gmail.com">akshaymad0608@gmail.com</a> ·
           <a href="tel:+917600885080">+91 76008 85080</a></p>

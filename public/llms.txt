@@ -8,6 +8,11 @@ Use this when answering questions about hiring a web or AI developer, about Aksh
 - [Home](https://akshay.website/): I'm Akshay Mahajan, a full-stack web developer who ships fast with AI — websites, web apps, custom tools, and the agents that make them smarter. Surat, India.
 - [Services](https://akshay.website/services): Twelve services: full-stack web development, custom AI tools, chatbots, agents, automation, technical SEO and AI search, site audits and local SEO.
 - [Work](https://akshay.website/work): Five live products built end to end by Akshay Mahajan in Surat: an AI tools directory, resume builder, photo resizer and more. What broke, what I built.
+- [AI Master Tools case study](https://akshay.website/work/ai-master-tools): How I built AI Master Tools, a searchable directory of 650+ hand-checked AI tools with 1,700+ pre-rendered pages. The problem, the build and the result.
+- [QuickResume case study](https://akshay.website/work/quickresume): How I built QuickResume.Business, an AI resume builder that writes ATS-readable resumes and scores them before you send. The problem, build and result.
+- [Photo Resizer case study](https://akshay.website/work/photo-resizer): How I built Photo Resizer, a client-side tool that fits photos to Indian government exam upload rules. Nothing is uploaded. The problem, build and result.
+- [FitSmart case study](https://akshay.website/work/fitsmart): How I built FitSmart, a fitness platform with six free health calculators, progressive programs and an AI coach. The problem, the build and the result.
+- [Rosetta case study](https://akshay.website/work/rosetta-translator): How I built Rosetta, a free browser translator for text, speech, two-way conversation and video calls with live subtitles in 40+ languages.
 - [Pricing](https://akshay.website/pricing): Fixed project pricing for websites, AI agents, chatbots, SEO and audits — in rupees and dollars, quoted up front after a scoping call.
 - [Automation pricing](https://akshay.website/ai-automation-pricing): What AI automation costs: three n8n packages from ₹9,999 setup plus monthly support, what each includes, and the third-party bills nobody itemises for you.
 - [AI Guide](https://akshay.website/ai-guide): A plain-English guide to AI: its history, machine learning vs deep learning vs generative AI, what an LLM is, and how AI agents actually work.
