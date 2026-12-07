@@ -636,6 +636,9 @@ const readDiagrams = () => {
 
 const DIAGRAMS = readDiagrams();
 
+// The books on /books, read from the same lib/books.ts the page renders.
+const BOOKS = readLiteral('lib/books.ts', 'BOOKS');
+
 const buildBody = (route) => {
   // navLabel, not the page title: a title is written to fill 50-60 characters
   // in a result listing, which makes a six-word anchor when reused as link
@@ -740,6 +743,28 @@ const buildBody = (route) => {
   // published but only ever reachable by clicking a client-rendered card —
   // the prerendered page itself had no <a> to either one, so both sat as
   // Ahrefs "orphan pages" despite being live, indexed content.
+  // Articles also get a "Keep reading" list: the three posts after this one in
+  // the /blog index order, wrapping round. components/ui/PostKit.tsx applies the
+  // same rule in the client, so the static HTML and the page agree.
+  const blogIndex = routes.find((r) => r.path === '/blog')?.links ?? [];
+  const postIdx = blogIndex.findIndex((l) => l.href === route.path);
+  const related =
+    postIdx >= 0 ? [1, 2, 3].map((n) => blogIndex[(postIdx + n) % blogIndex.length]) : [];
+  const relatedHtml = related.length
+    ? `<h2>Keep reading</h2><ul>${related
+        .map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`)
+        .join('')}</ul><p><a href="/blog">All writing</a></p>`
+    : '';
+
+  const booksHtml = route.books
+    ? `<h2>The books in full</h2>${BOOKS.map(
+        (b) =>
+          `<h3>${esc(b.title)}</h3>${b.subtitle ? `<p>${esc(b.subtitle)}</p>` : ''}${
+            b.description ? `<p>${esc(b.description)}</p>` : ''
+          }<p>${[b.kindle && 'Kindle eBook', b.paperback && 'Paperback'].filter(Boolean).join(' and ')} on Amazon.</p>`,
+      ).join('')}`
+    : '';
+
   const linksHtml = route.links?.length
     ? `<h2>${esc(route.linksHeading || 'Read next')}</h2><ul>${route.links
         .map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`)
@@ -762,6 +787,8 @@ const buildBody = (route) => {
         ${faqHtml}
         ${pageFaqHtml}
         ${postFaqHtml}
+        ${relatedHtml}
+        ${booksHtml}
         <p>Akshay Mahajan — full-stack &amp; AI web developer, Surat, Gujarat, India.
           <a href="mailto:akshaymad0608@gmail.com">akshaymad0608@gmail.com</a> ·
           <a href="tel:+917600885080">+91 76008 85080</a></p>

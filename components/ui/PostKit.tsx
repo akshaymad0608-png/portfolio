@@ -91,6 +91,18 @@ const ALL_POSTS: { to: string; label: string; blurb: string }[] = [
   { to: '/blog/ai-chatbot-for-small-business-website', label: 'AI chatbot for your site', blurb: 'Cost, limits and when to skip it.' },
 ];
 
+/**
+ * The three posts that follow this one in the list, wrapping round. A fixed
+ * "first three" gave the same posts every inbound link and left the rest linked
+ * only from /blog; rotating gives every post three inbound links from others.
+ * scripts/prerender.mjs uses the same rule for the static HTML.
+ */
+const relatedPosts = (path?: string) => {
+  const i = ALL_POSTS.findIndex((p) => p.to === path);
+  if (i < 0) return ALL_POSTS.slice(0, 3);
+  return [1, 2, 3].map((n) => ALL_POSTS[(i + n) % ALL_POSTS.length]);
+};
+
 interface PostShellProps {
   eyebrow: string;
   title: string;
@@ -124,8 +136,7 @@ export const PostShell: React.FC<PostShellProps> = ({ eyebrow, title, meta, lead
           <Reveal>
             <H2>Keep reading</H2>
             <ul className="mt-6 grid gap-4 sm:grid-cols-3">
-              {ALL_POSTS.filter((p) => p.to !== path)
-                .slice(0, 3)
+              {relatedPosts(path)
                 .map((p) => (
                   <li key={p.to} className="border-l border-border pl-5">
                     <Link className="font-semibold text-text hover:text-wire" to={p.to}>
