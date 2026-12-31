@@ -69,10 +69,11 @@
       "faq": true,
       "keywords": "web developer Surat, AI developer India, freelance web developer India, AI automation developer, full stack developer India, hire web developer India, AI agent developer, chatbot developer India",
       "navLabel": "Home",
-      "lastmod": "2026-11-12"
+      "lastmod": "2026-12-31"
     },
     {
       "path": "/services",
+      "page": "pages/Services.tsx",
       "ogImage": "/og/services.jpg",
       "title": "Web Development & AI Automation Services | Akshay Mahajan",
       "description": "Twelve services: full-stack web development, custom AI tools, chatbots, agents, automation, technical SEO and AI search, site audits and local SEO.",
@@ -254,6 +255,7 @@
     },
     {
       "path": "/pricing",
+      "page": "pages/Pricing.tsx",
       "ogImage": "/og/pricing.jpg",
       "title": "Project Pricing: Websites & AI Agents | Akshay Mahajan",
       "description": "Fixed project pricing for websites, AI agents, chatbots, SEO and audits — in rupees and dollars, quoted up front after a scoping call.",
@@ -309,6 +311,7 @@
     },
     {
       "path": "/ai-guide",
+      "page": "pages/AIGuide.tsx",
       "ogImage": "/og/ai-guide.jpg",
       "title": "AI Guide: LLMs, Generative & Agentic AI | Akshay Mahajan",
       "description": "A plain-English guide to AI: its history, machine learning vs deep learning vs generative AI, what an LLM is, and how AI agents actually work.",
@@ -431,7 +434,7 @@
       "keywords": "WhatsApp automation India, n8n automation India, WhatsApp automation small business, WhatsApp business automation, n8n developer India, lead capture automation, enquiry automation",
       "navLabel": "WhatsApp automation",
       "postFaq": "pages/WhatsAppAutomation.tsx",
-      "lastmod": "2026-10-15"
+      "lastmod": "2026-12-31"
     },
     {
       "path": "/about",
@@ -503,7 +506,9 @@
         { "href": "/blog/seo-aeo-geo-sxo-aio-explained", "label": "SEO, AEO, GEO, SXO, AIO" },
         { "href": "/blog/website-cost-india-small-business", "label": "Website cost in India" },
         { "href": "/blog/whatsapp-enquiries-to-google-sheets-n8n", "label": "WhatsApp enquiries to Sheets" },
-        { "href": "/blog/ai-chatbot-for-small-business-website", "label": "AI chatbot for your website" }
+        { "href": "/blog/ai-chatbot-for-small-business-website", "label": "AI chatbot for your website" },
+        { "href": "/blog/whatsapp-auto-reply-n8n", "label": "WhatsApp auto-reply" },
+        { "href": "/blog/website-form-to-google-sheets-n8n", "label": "Website form to Sheets" }
       ],
       "pointsHeading": "What each post covers",
       "points": [
@@ -516,11 +521,13 @@
         "SEO vs AEO vs GEO vs SXO vs AIO: what each means, what it is for and how the five fit together.",
         "What a website costs in India in 2026, with real starting prices and the costs after launch.",
         "How to log WhatsApp enquiries into Google Sheets automatically with n8n, step by step.",
-        "What an AI chatbot can and cannot do for a small business site, what it costs and when to skip it."
+        "What an AI chatbot can and cannot do for a small business site, what it costs and when to skip it.",
+        "How to answer common WhatsApp questions automatically with n8n and a Google Sheet, with a free workflow file.",
+        "How to send website form leads to Google Sheets with n8n, with the form code and a free workflow file."
       ],
       "keywords": "web development blog India, AI development tips, build with LLMs, developer blog India, AI automation blog, full stack developer blog",
       "navLabel": "Blog",
-      "lastmod": "2026-11-12"
+      "lastmod": "2026-12-31"
     },
     {
       "path": "/blog/ai-workflow-automation-cost-small-business",
@@ -714,13 +721,13 @@
     {
       "path": "/blog/whatsapp-enquiries-to-google-sheets-n8n",
       "ogImage": "/og/blog-whatsapp-enquiries-to-google-sheets-n8n.jpg",
-      "title": "WhatsApp Enquiries to Google Sheets with n8n, Step by Step",
-      "description": "How to log every WhatsApp enquiry into a Google Sheet automatically with n8n: what you need, the steps, the columns to keep, and the mistakes to avoid.",
+      "title": "WhatsApp to Google Sheets with n8n: Free Workflow File",
+      "description": "Save every WhatsApp enquiry to a Google Sheet automatically. Download the free n8n workflow, follow six steps, and stop duplicate rows. No email needed.",
       "priority": "0.8",
       "changefreq": "yearly",
       "hideFromNav": true,
       "heading": "WhatsApp enquiries to Google Sheets with n8n, step by step",
-      "lead": "Stop copying customer messages by hand. A six-step n8n build that logs each WhatsApp enquiry to a sheet and alerts you.",
+      "lead": "Stop copying customer messages by hand. A free n8n workflow file and the six steps to set it up.",
       "pointsHeading": "What the page covers",
       "points": [
         "What you need before you start",
@@ -731,7 +738,7 @@
       "keywords": "WhatsApp to Google Sheets, n8n WhatsApp automation, log WhatsApp enquiries, WhatsApp lead tracking, WhatsApp automation India",
       "navLabel": "WhatsApp to Sheets",
       "postFaq": "pages/posts/WhatsappEnquiriesToSheets.tsx",
-      "lastmod": "2026-11-12"
+      "lastmod": "2026-12-31"
     },
     {
       "path": "/blog/ai-chatbot-for-small-business-website",
@@ -754,6 +761,50 @@
       "navLabel": "AI chatbot guide",
       "postFaq": "pages/posts/AiChatbotSmallBusiness.tsx",
       "lastmod": "2026-11-12"
+    },
+    {
+      "path": "/blog/whatsapp-auto-reply-n8n",
+      "ogImage": "/og/blog-whatsapp-auto-reply-n8n.jpg",
+      "title": "WhatsApp Auto-Reply with n8n: Free Workflow and Setup",
+      "description": "Reply to common WhatsApp questions automatically with n8n. Keep the answers in a Google Sheet, hand the rest to a person, and download the workflow free.",
+      "priority": "0.8",
+      "changefreq": "yearly",
+      "hideFromNav": true,
+      "heading": "WhatsApp auto-reply with n8n, with answers you control",
+      "lead": "Price, timings, address: most first messages ask the same few things. This workflow answers those from a Google Sheet you can edit on your phone, and tells you when a person is needed.",
+      "pointsHeading": "What the page covers",
+      "points": [
+        "Answers kept in a Google Sheet",
+        "When the message goes to a person",
+        "What WhatsApp charges for replies",
+        "Testing before you rely on it"
+      ],
+      "keywords": "WhatsApp auto reply n8n, WhatsApp auto reply small business, WhatsApp chatbot n8n, WhatsApp Cloud API auto reply, WhatsApp automation India",
+      "navLabel": "WhatsApp auto-reply",
+      "postFaq": "pages/posts/WhatsappAutoReply.tsx",
+      "lastmod": "2026-12-31"
+    },
+    {
+      "path": "/blog/website-form-to-google-sheets-n8n",
+      "ogImage": "/og/blog-website-form-to-google-sheets-n8n.jpg",
+      "title": "Website Form to Google Sheets with n8n: Free Workflow",
+      "description": "Send every website enquiry straight into a Google Sheet with n8n and get an alert. Includes the form code, spam protection and a free workflow file.",
+      "priority": "0.8",
+      "changefreq": "yearly",
+      "hideFromNav": true,
+      "heading": "Website form to Google Sheets with n8n: save every lead",
+      "lead": "If your contact form only sends an email, one full inbox or spam filter can cost you a customer. This workflow puts every enquiry in a Google Sheet, alerts you, and only then says thank you.",
+      "pointsHeading": "What the page covers",
+      "points": [
+        "The sheet and the workflow",
+        "Form code you can paste into a site",
+        "Stopping bots and repeat entries",
+        "What to check when it does not work"
+      ],
+      "keywords": "website form to Google Sheets, n8n lead capture, contact form to Google Sheets, n8n webhook form, lead tracking sheet",
+      "navLabel": "Website form to Sheets",
+      "postFaq": "pages/posts/WebsiteFormToSheets.tsx",
+      "lastmod": "2026-12-31"
     },
     {
       "path": "/contact",
@@ -783,6 +834,7 @@
     },
     {
       "path": "/privacy",
+      "page": "pages/PrivacyPolicy.tsx",
       "ogImage": "/og/privacy.jpg",
       "title": "Privacy Policy for akshay.website | Akshay Mahajan",
       "description": "How akshay.website handles your data: Google Analytics, the contact form, the AI chat, the free website audit and the Instagram bot. Plain language.",
@@ -805,6 +857,7 @@
     },
     {
       "path": "/terms",
+      "page": "pages/TermsOfService.tsx",
       "ogImage": "/og/terms.jpg",
       "title": "Terms of Service for akshay.website | Akshay Mahajan",
       "description": "Terms of use for akshay.website, the portfolio and freelance services site of Akshay Mahajan. Browse and use this site only as described here.",

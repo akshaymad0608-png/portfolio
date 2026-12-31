@@ -99,7 +99,7 @@ export const POSTS: Post[] = [
     id: 8,
     title: 'Send WhatsApp enquiries to Google Sheets with n8n',
     excerpt:
-      'A six-step build: receive the message, clean it, avoid duplicates, log it to a sheet and alert you, with an error workflow.',
+      'Six steps and a free workflow file: receive the message, clean it, avoid duplicates and log it to a sheet.',
     category: 'Automation',
     readTime: '~9 min',
     href: '/blog/whatsapp-enquiries-to-google-sheets-n8n',
@@ -112,6 +112,24 @@ export const POSTS: Post[] = [
     category: 'AI for Business',
     readTime: '~7 min',
     href: '/blog/ai-chatbot-for-small-business-website',
+  },
+  {
+    id: 10,
+    title: 'WhatsApp auto-reply with n8n, with answers you control',
+    excerpt:
+      'Answer price, timing and address questions from a Google Sheet, hand the rest to a person. Free workflow file.',
+    category: 'Automation',
+    readTime: '~8 min',
+    href: '/blog/whatsapp-auto-reply-n8n',
+  },
+  {
+    id: 11,
+    title: 'Website form to Google Sheets with n8n: save every lead',
+    excerpt:
+      'The form code, spam protection and a free workflow file that saves the lead before it says thank you.',
+    category: 'Automation',
+    readTime: '~7 min',
+    href: '/blog/website-form-to-google-sheets-n8n',
   },
 ];
 

@@ -1,0 +1,337 @@
+{
+  "name": "Website form leads to Google Sheets",
+  "nodes": [
+    {
+      "id": "80b70ef2-3c78-5f4e-b82f-b9c3e2614768",
+      "name": "Form submitted",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -700,
+        200
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "website-lead",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://www.example.com"
+        }
+      },
+      "webhookId": "de2ab313-d483-50ae-9964-ad84568ca913"
+    },
+    {
+      "id": "2bc1022c-6fd3-58c4-88fd-fa20909511f2",
+      "name": "Check the form",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -460,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Never trust the browser: check every field again here.\nconst b = $input.first().json.body ?? {};\nconst text = (v, max) => String(v ?? '').trim().slice(0, max);\n\nconst lead = {\n  Name: text(b.name, 100),\n  Phone: text(b.phone, 30).replace(/[^\\d+]/g, ''),\n  Email: text(b.email, 200).toLowerCase(),\n  Message: text(b.message, 2000),\n  Page: text(b.page, 300),\n};\n\n// People never see the \"website\" field. If it is filled in, a bot did it.\nconst bot = text(b.website, 100) !== '';\nconst phoneOk = /^\\+?\\d{10,15}$/.test(lead.Phone);\nconst emailOk = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(lead.Email);\nconst ok = lead.Name !== '' && (phoneOk || emailOk);\n\n// The same form sent twice on one day gets the same ID, so it stays one row.\nconst now = DateTime.now().setZone('Asia/Kolkata');\nlet h = 5381;\nfor (const c of [now.toISODate(), lead.Phone, lead.Email, lead.Message].join('|')) h = ((h * 33) ^ c.codePointAt(0)) >>> 0;\n\nreturn [{\n  json: {\n    result: bot ? 'bot' : ok ? 'save' : 'invalid',\n    row: { 'Received at': now.toFormat('yyyy-MM-dd HH:mm:ss'), 'Lead ID': `${now.toFormat('yyyyMMdd')}-${h.toString(36)}`, ...lead },\n  },\n}];"
+      }
+    },
+    {
+      "id": "7f5b8c25-2887-523c-9a46-5daeab5a5349",
+      "name": "Real lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -220,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0f197a16-7da9-5d83-99c7-c8571ced917b",
+              "leftValue": "={{ $json.result }}",
+              "rightValue": "save",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "81a91125-dbdf-584d-acc1-38b361e2e212",
+      "name": "Keep only the row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20,
+        80
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map((i) => ({ json: i.json.row }));"
+      }
+    },
+    {
+      "id": "d14eff20-9f77-5452-aa0e-0dd8355c1194",
+      "name": "Add the lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        260,
+        80
+      ],
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PASTE-YOUR-SHEET-ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Lead ID"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "ignoreIt"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "8f62a06f-6c4b-5201-a9d6-5e9d91033c39",
+      "name": "Say thank you",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        80
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": true }",
+        "options": {}
+      }
+    },
+    {
+      "id": "9e78dbb4-9228-591e-91d9-6176927ddc0f",
+      "name": "Tell me on Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        740,
+        80
+      ],
+      "parameters": {
+        "chatId": "PASTE-YOUR-CHAT-ID",
+        "text": "=New website lead\n{{ $('Keep only the row').first().json.Name }}\n{{ $('Keep only the row').first().json.Phone }} {{ $('Keep only the row').first().json.Email }}\n{{ $('Keep only the row').first().json.Message.slice(0, 500) }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "c1ab5746-2775-591b-a754-56cc9eccf5f5",
+      "name": "Bot or mistake?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        20,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "673310cb-2b89-556c-879a-a02fef834fcd",
+              "leftValue": "={{ $json.result }}",
+              "rightValue": "bot",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f3ccea1a-c6a1-5b48-aa70-17f297e3cc23",
+      "name": "Quiet OK for bots",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        260
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": true }",
+        "options": {}
+      }
+    },
+    {
+      "id": "a1180ac2-fe89-50a3-905a-c46a83824de3",
+      "name": "Ask for the missing part",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        420
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": false, \"error\": \"Please add your name and a phone number or email.\" }",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "58623838-5677-54df-83db-180ab74a12a4",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1180,
+        -60
+      ],
+      "parameters": {
+        "content": "## Website form leads to Google Sheets\n\n**1. Sheet.** Make a tab called `Leads` with this header row:\n`Received at | Lead ID | Name | Phone | Email | Message | Page | Status | Owner | Notes`\n\n**2. Add the lead.** Choose your Google credential and paste your sheet ID.\n\n**3. Form submitted.** Under Options, set Allowed Origins to your own website address.\n\n**4. Telegram** is optional. Delete the node if you do not want alerts.\n\n**5. Publish** and paste the production URL into the form code from the guide.\n\nThe visitor only sees \"thank you\" after the row is saved.\n\nGuide: akshay.website/blog/website-form-to-google-sheets-n8n",
+        "width": 420,
+        "height": 600,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Form submitted": {
+      "main": [
+        [
+          {
+            "node": "Check the form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the form": {
+      "main": [
+        [
+          {
+            "node": "Real lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Real lead?": {
+      "main": [
+        [
+          {
+            "node": "Keep only the row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bot or mistake?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep only the row": {
+      "main": [
+        [
+          {
+            "node": "Add the lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add the lead": {
+      "main": [
+        [
+          {
+            "node": "Say thank you",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Say thank you": {
+      "main": [
+        [
+          {
+            "node": "Tell me on Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot or mistake?": {
+      "main": [
+        [
+          {
+            "node": "Quiet OK for bots",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask for the missing part",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "active": false
+}

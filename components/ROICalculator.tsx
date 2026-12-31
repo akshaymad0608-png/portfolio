@@ -122,7 +122,7 @@ const ROICalculator: React.FC = () => {
                 to="/contact"
                 className="btn-signal mt-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-[15px]"
               >
-                Get a real number for your case <ArrowRight size={16} />
+                Get a real number <ArrowRight size={16} />
               </Link>
             </div>
           </Reveal>

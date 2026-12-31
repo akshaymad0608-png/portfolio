@@ -73,7 +73,13 @@ const WhatsAppAutomation: React.FC = () => (
         </ol>
         <P>
           None of this replaces you talking to customers. It removes the typing, the forgetting and the
-          late replies around the conversation. For a full node-by-node example, see{' '}
+          late replies around the conversation.
+        </P>
+        <P>
+          You can try the small versions yourself, with free workflow files:{' '}
+          <A to="/blog/whatsapp-enquiries-to-google-sheets-n8n">WhatsApp to Google Sheets</A>,{' '}
+          <A to="/blog/whatsapp-auto-reply-n8n">WhatsApp auto-reply</A> and{' '}
+          <A to="/blog/website-form-to-google-sheets-n8n">website form to Sheets</A>. For email, see{' '}
           <A to="/blog/n8n-crm-email-triage-workflow">the n8n email triage build</A>.
         </P>
 

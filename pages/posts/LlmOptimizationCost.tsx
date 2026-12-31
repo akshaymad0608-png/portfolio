@@ -4,6 +4,7 @@ import PageTransition from '../../components/PageTransition';
 import SEO from '../../components/SEO';
 import Reveal from '../../components/ui/Reveal';
 import FinalCTA from '../../components/FinalCTA';
+import { PostOffer } from '../../components/ui/PostKit';
 
 /**
  * Second post, and the first written by the Blog Agent (n8n) rather than by
@@ -254,12 +255,13 @@ const LlmOptimizationCost: React.FC = () => (
 
           <Reveal>
             <P>
-              If you want an actual number for your own case rather than a shape of one,{' '}
+              If you want an actual number for your own case rather than a shape of one, tell me{' '}
               <Link className="underline decoration-border underline-offset-4 hover:text-wire hover:decoration-wire" to="/contact">
-                tell me what you're trying to do
+                what you're trying to do
               </Link>{' '}
               and I'll give you a real quote.
             </P>
+            <PostOffer path="/blog/llm-optimization-cost-small-businesses-india" />
             <p className="mt-10 border-t border-border pt-6">
               <Link
                 className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-muted hover:text-wire"

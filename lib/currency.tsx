@@ -30,8 +30,12 @@ export const detectCurrency = (): Currency => {
   return 'USD';
 };
 
-export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currency, setCurrency] = useState<Currency>(detectCurrency);
+/** `initial` is for scripts/render-pages.mjs: with no device to ask, the static HTML quotes rupees. */
+export const CurrencyProvider: React.FC<{ children: React.ReactNode; initial?: Currency }> = ({
+  children,
+  initial,
+}) => {
+  const [currency, setCurrency] = useState<Currency>(() => initial ?? detectCurrency());
   const value = useMemo(() => ({ currency, setCurrency }), [currency]);
   return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;
 };

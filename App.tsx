@@ -32,6 +32,8 @@ const SuratWebsiteChecklist = lazy(() => import('./pages/posts/SuratWebsiteCheck
 const SeoAeoGeoSxoAio = lazy(() => import('./pages/posts/SeoAeoGeoSxoAio'));
 const WebsiteCostIndia = lazy(() => import('./pages/posts/WebsiteCostIndia'));
 const WhatsappEnquiriesToSheets = lazy(() => import('./pages/posts/WhatsappEnquiriesToSheets'));
+const WhatsappAutoReply = lazy(() => import('./pages/posts/WhatsappAutoReply'));
+const WebsiteFormToSheets = lazy(() => import('./pages/posts/WebsiteFormToSheets'));
 const AiChatbotSmallBusiness = lazy(() => import('./pages/posts/AiChatbotSmallBusiness'));
 const WebsiteDeveloperSurat = lazy(() => import('./pages/WebsiteDeveloperSurat'));
 const Books = lazy(() => import('./pages/Books'));
@@ -135,6 +137,8 @@ const App: React.FC = () => {
               <Route path="/blog/seo-aeo-geo-sxo-aio-explained" element={<SeoAeoGeoSxoAio />} />
               <Route path="/blog/website-cost-india-small-business" element={<WebsiteCostIndia />} />
               <Route path="/blog/whatsapp-enquiries-to-google-sheets-n8n" element={<WhatsappEnquiriesToSheets />} />
+              <Route path="/blog/whatsapp-auto-reply-n8n" element={<WhatsappAutoReply />} />
+              <Route path="/blog/website-form-to-google-sheets-n8n" element={<WebsiteFormToSheets />} />
               <Route path="/blog/ai-chatbot-for-small-business-website" element={<AiChatbotSmallBusiness />} />
               <Route path="/website-developer-surat" element={<WebsiteDeveloperSurat />} />
               <Route path="/books" element={<Books />} />

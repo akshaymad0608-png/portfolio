@@ -1,0 +1,274 @@
+{
+  "name": "WhatsApp enquiries to Google Sheets",
+  "nodes": [
+    {
+      "id": "8d9c44e9-a1c3-524b-aa86-df215b750c21",
+      "name": "Meta checks the address",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -700,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "whatsapp-enquiries",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "8cb0d72a-8b56-5018-bafe-6ec2b9f462b8"
+    },
+    {
+      "id": "51c6f2be-d236-5d83-b7c0-04ef58c58fe5",
+      "name": "Your verify token",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -460,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b5dc8495-8aad-5b30-bdaa-95468d76509a",
+              "name": "verify_token",
+              "value": "CHANGE-ME",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "74ab0036-465f-5c02-a4fe-7a9c286db432",
+      "name": "Token matches?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -220,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "88ce865f-7d20-5be6-9b1c-1fe7992a657b",
+              "leftValue": "={{ $json.query['hub.verify_token'] }}",
+              "rightValue": "={{ $json.verify_token }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "33d00f76-3f1b-5172-b46e-ac436a72f905",
+              "leftValue": "={{ $json.verify_token }}",
+              "rightValue": "CHANGE-ME",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f7955d05-2057-5f72-8c04-d610fedee1e5",
+      "name": "Send back the challenge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        20,
+        -100
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "0d12a295-870a-5ae9-8764-13f536b17173",
+      "name": "Refuse",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        20,
+        100
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "forbidden",
+        "options": {
+          "responseCode": 403
+        }
+      }
+    },
+    {
+      "id": "af585edc-3a4a-579f-befb-2965c583e996",
+      "name": "New WhatsApp message",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -700,
+        360
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-enquiries",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "e8cb7534-19b2-5991-9061-74f18e8c7c98"
+    },
+    {
+      "id": "75069df5-c1e5-5c20-9f88-8de6840f186f",
+      "name": "Pick out the fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -460,
+        360
+      ],
+      "parameters": {
+        "jsCode": "// One item per incoming customer message. Delivery and read receipts end here.\nconst PHONE_NUMBER_ID = ''; // optional: paste yours to ignore payloads for any other number\n\nconst rows = [];\nfor (const item of $input.all()) {\n  for (const entry of item.json.body?.entry ?? []) {\n    for (const change of entry.changes ?? []) {\n      const value = change.value ?? {};\n      if (PHONE_NUMBER_ID && value.metadata?.phone_number_id !== PHONE_NUMBER_ID) continue;\n      for (const msg of value.messages ?? []) {\n        if (msg.type === 'reaction') continue;\n        const contact = (value.contacts ?? []).find((c) => c.wa_id === msg.from) ?? value.contacts?.[0];\n        const media = msg[msg.type] ?? {};\n        const text =\n          msg.text?.body ??\n          msg.button?.text ??\n          msg.interactive?.button_reply?.title ??\n          msg.interactive?.list_reply?.title ??\n          media.caption ??\n          '';\n        rows.push({\n          json: {\n            'Received at': DateTime.fromSeconds(Number(msg.timestamp)).setZone('Asia/Kolkata').toFormat('yyyy-MM-dd HH:mm:ss'),\n            'Message ID': msg.id,\n            Name: contact?.profile?.name ?? '',\n            Phone: msg.from ?? '',\n            Message: text || `[${msg.type}]`,\n            Type: msg.type,\n          },\n        });\n      }\n    }\n  }\n}\nreturn rows;"
+      }
+    },
+    {
+      "id": "26565bb4-b7a9-5294-96be-addccc2bdcb4",
+      "name": "Add the row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -220,
+        360
+      ],
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PASTE-YOUR-SHEET-ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Enquiries"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Message ID"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "ignoreIt"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "33ce2a6f-4d0c-5409-95ff-e8392988ca9f",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1180,
+        -120
+      ],
+      "parameters": {
+        "content": "## WhatsApp enquiries to Google Sheets\n\n**1. Sheet.** Make a tab called `Enquiries` with this header row:\n`Received at | Message ID | Name | Phone | Message | Type | Status | Owner | Notes`\n\n**2. Add the row.** Choose your Google credential and paste your sheet ID.\n\n**3. Your verify token.** Replace `CHANGE-ME` with a long random text.\n\n**4. Both webhooks.** Change the path `whatsapp-enquiries` to something hard to guess. Use the same path in both.\n\n**5. Publish**, then paste the production URL and your verify token into your Meta app: WhatsApp > Configuration. Subscribe to `messages`.\n\nStatus, Owner and Notes are yours. The workflow never writes to them.\n\nGuide: akshay.website/blog/whatsapp-enquiries-to-google-sheets-n8n",
+        "width": 420,
+        "height": 640,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Meta checks the address": {
+      "main": [
+        [
+          {
+            "node": "Your verify token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your verify token": {
+      "main": [
+        [
+          {
+            "node": "Token matches?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token matches?": {
+      "main": [
+        [
+          {
+            "node": "Send back the challenge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refuse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New WhatsApp message": {
+      "main": [
+        [
+          {
+            "node": "Pick out the fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick out the fields": {
+      "main": [
+        [
+          {
+            "node": "Add the row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "active": false
+}
