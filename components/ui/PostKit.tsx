@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import Reveal from './Reveal';
 import FinalCTA from '../FinalCTA';
 import PageHero from './PageHero';
+import { AUTOMATION_PLANS } from '../../lib/automationPricing';
+import { PACKAGES } from '../../lib/pricing';
 
 /**
  * Shared building blocks for blog posts.
@@ -50,6 +52,32 @@ export const A: React.FC<{ to: string; children: React.ReactNode }> = ({ to, chi
   </Link>
 );
 
+/** Inline link to another site. Used for sources. */
+export const Ext: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => (
+  <a
+    className="underline decoration-border underline-offset-4 hover:text-wire hover:decoration-wire"
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    {children}
+  </a>
+);
+
+/** A file the reader can take away. `file` is a path under public/. */
+export const Download: React.FC<{ file: string; label: string; children: React.ReactNode }> = ({
+  file,
+  label,
+  children,
+}) => (
+  <aside className="mt-8 rounded-[4px] border border-wire/40 bg-panel px-6 py-6">
+    <div className="text-[16.5px] leading-[1.7] text-textSecondary">{children}</div>
+    <a href={file} download className="btn-signal mt-5 inline-flex items-center justify-center px-6 py-3 text-[15px]">
+      {label}
+    </a>
+  </aside>
+);
+
 export const Callout: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <aside className="mt-8 rounded-[4px] border border-border bg-panel px-6 py-5">
     <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-wire">{title}</p>
@@ -89,7 +117,72 @@ const ALL_POSTS: { to: string; label: string; blurb: string }[] = [
   { to: '/blog/website-cost-india-small-business', label: 'Website cost in India', blurb: 'A plain price guide with real starting prices.' },
   { to: '/blog/whatsapp-enquiries-to-google-sheets-n8n', label: 'WhatsApp to Sheets', blurb: 'Log every enquiry automatically with n8n.' },
   { to: '/blog/ai-chatbot-for-small-business-website', label: 'AI chatbot for your site', blurb: 'Cost, limits and when to skip it.' },
+  { to: '/blog/whatsapp-auto-reply-n8n', label: 'WhatsApp auto-reply', blurb: 'Answers from a sheet you control, free file.' },
+  { to: '/blog/website-form-to-google-sheets-n8n', label: 'Website form to Sheets', blurb: 'Every lead saved, no paid form tool.' },
 ];
+
+/**
+ * What a reader of each post is most likely to want built, and where that is
+ * priced. Prices come from lib/, so they cannot drift from the pricing pages.
+ */
+const starter = AUTOMATION_PLANS[0];
+const OFFERS = {
+  automation: {
+    title: 'Want this running without building it?',
+    body: `I set up, test and look after workflows like this for small businesses. Plans start at ${starter.setup} one-time ${starter.monthly}.`,
+    service: { to: '/whatsapp-automation-small-business', label: 'See what I automate' },
+    pricing: { to: '/ai-automation-pricing', label: 'Compare automation plans' },
+  },
+  website: {
+    title: 'Need a website that does this?',
+    body: `I design and build fast sites for small businesses, ${PACKAGES[0].priceINR}, quoted before any work starts.`,
+    service: { to: '/website-developer-surat', label: 'See website service' },
+    pricing: { to: '/pricing', label: 'See website prices' },
+  },
+  ai: {
+    title: 'Want help building it?',
+    body: 'I build AI features and chatbots, and I will tell you if a simpler tool would do the job.',
+    service: { to: '/services', label: 'See my services' },
+    pricing: { to: '/pricing', label: 'See project prices' },
+  },
+};
+
+const OFFER_FOR: Record<string, keyof typeof OFFERS> = {
+  '/blog/ai-workflow-automation-cost-small-business': 'automation',
+  '/blog/n8n-crm-email-triage-workflow': 'automation',
+  '/blog/whatsapp-enquiries-to-google-sheets-n8n': 'automation',
+  '/blog/whatsapp-auto-reply-n8n': 'automation',
+  '/blog/website-form-to-google-sheets-n8n': 'automation',
+  '/blog/generative-ai-in-web-development': 'website',
+  '/blog/website-for-surat-business-local-seo': 'website',
+  '/blog/seo-aeo-geo-sxo-aio-explained': 'website',
+  '/blog/website-cost-india-small-business': 'website',
+};
+
+/** The step from reading to hiring: the matching service, its price and WhatsApp. */
+export const PostOffer: React.FC<{ path: string }> = ({ path }) => {
+  const offer = OFFERS[OFFER_FOR[path] ?? 'ai'];
+  const label = ALL_POSTS.find((p) => p.to === path)?.label;
+  const text = `Hi Akshay, I read your post "${label}" and I'd like help with this`;
+  return (
+    <aside className="mt-14 rounded-[4px] border border-wire/40 bg-panel px-6 py-7">
+      <h2 className="font-display text-[22px] font-bold tracking-tightest text-text">{offer.title}</h2>
+      <p className="mt-3 text-[16.5px] leading-[1.7] text-textSecondary">{offer.body}</p>
+      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
+        <a
+          href={`https://wa.me/917600885080?text=${encodeURIComponent(text)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-signal inline-flex items-center justify-center px-6 py-3 text-[15px]"
+        >
+          Ask on WhatsApp
+        </a>
+        <A to={offer.service.to}>{offer.service.label}</A>
+        <A to={offer.pricing.to}>{offer.pricing.label}</A>
+      </div>
+    </aside>
+  );
+};
 
 /**
  * The three posts that follow this one in the list, wrapping round. A fixed
@@ -132,6 +225,12 @@ export const PostShell: React.FC<PostShellProps> = ({ eyebrow, title, meta, lead
           </Reveal>
 
           {children}
+
+          {path && (
+            <Reveal>
+              <PostOffer path={path} />
+            </Reveal>
+          )}
 
           <Reveal>
             <H2>Keep reading</H2>

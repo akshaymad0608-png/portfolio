@@ -2,7 +2,7 @@ import React from 'react';
 import PageTransition from '../../components/PageTransition';
 import SEO from '../../components/SEO';
 import Reveal from '../../components/ui/Reveal';
-import { A, Callout, Code, Faq, H2, LI, P, PostShell, UL } from '../../components/ui/PostKit';
+import { A, Callout, Code, Download, Ext, Faq, H2, LI, P, PostShell, UL } from '../../components/ui/PostKit';
 
 const PUBLISHED = '2026-11-12';
 
@@ -10,9 +10,9 @@ const PUBLISHED = '2026-11-12';
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
-  headline: 'WhatsApp Enquiries to Google Sheets with n8n, Step by Step',
+  headline: 'WhatsApp to Google Sheets with n8n: Free Workflow File',
   description:
-    'How to log every WhatsApp enquiry into a Google Sheet automatically with n8n: what you need, the steps, the columns to keep, and the mistakes to avoid.',
+    'Save every WhatsApp enquiry to a Google Sheet automatically. Download the free n8n workflow, follow six steps, and stop duplicate rows. No email needed.',
   datePublished: PUBLISHED,
   dateModified: PUBLISHED,
   inLanguage: 'en-IN',
@@ -25,11 +25,11 @@ const schema = {
 const FAQS = [
   {
     q: 'Can I do this with the normal WhatsApp Business app?',
-    a: "Not directly. The free WhatsApp Business app does not send incoming messages to other tools. For automation you need the WhatsApp Business Platform (the Cloud API) from Meta, usually through a verified business account. Check Meta's current rules before moving a number you already use in the app, because a number is normally tied to one or the other.",
+    a: "Not with the app alone. For automation you need the WhatsApp Business Platform (the Cloud API) from Meta. Meta now has an option called coexistence that keeps the same number working in the app and on the platform. It is set up through a provider that supports it, and some app features change, so read the current rules before you connect a number you depend on.",
   },
   {
     q: 'Is this free?',
-    a: 'The pieces are cheap but not all free. Google Sheets is free, and n8n can be self-hosted at the cost of a small server, or used as a paid cloud service. Meta charges for some WhatsApp conversations and messages, and its pricing changes, so read the current pricing page for your country before you commit.',
+    a: 'The pieces are cheap but not all free. Google Sheets is free, and n8n can be self-hosted at the cost of a small server, or used as a paid cloud service. Receiving messages and saving them, which is all this workflow does, sends nothing, so there is no message charge from Meta. If you also reply through the platform, Meta charges per message after a monthly free allowance.',
   },
   {
     q: 'Do I need to know how to code?',
@@ -41,8 +41,8 @@ const WhatsappEnquiriesToSheets: React.FC = () => (
   <PageTransition>
     {/* FAQPage markup is emitted at build time from FAQS above by scripts/prerender.mjs. */}
     <SEO
-      title="WhatsApp Enquiries to Google Sheets with n8n, Step by Step"
-      description="How to log every WhatsApp enquiry into a Google Sheet automatically with n8n: what you need, the steps, the columns to keep, and the mistakes to avoid."
+      title="WhatsApp to Google Sheets with n8n: Free Workflow File"
+      description="Save every WhatsApp enquiry to a Google Sheet automatically. Download the free n8n workflow, follow six steps, and stop duplicate rows. No email needed."
       canonical="https://akshay.website/blog/whatsapp-enquiries-to-google-sheets-n8n"
     />
 
@@ -50,7 +50,7 @@ const WhatsappEnquiriesToSheets: React.FC = () => (
       path="/blog/whatsapp-enquiries-to-google-sheets-n8n"
       eyebrow="Automation"
       title="WhatsApp enquiries to Google Sheets with n8n, step by step"
-      meta="12 Nov 2026 · ~8 min · a how-to"
+      meta="Updated 31 Dec 2026 · ~8 min · free workflow file"
       lead="If your leads arrive on WhatsApp and live in your phone, some of them will be lost. This is the smallest useful automation I know for fixing that: every new message becomes a row in a spreadsheet, without anyone copying and pasting."
     >
       <Reveal>
@@ -62,11 +62,15 @@ const WhatsappEnquiriesToSheets: React.FC = () => (
           n8n change from time to time, so treat the names below as a map and check each tool's current
           documentation.
         </P>
+        <Download file="/workflows/whatsapp-to-google-sheets.json" label="Download the workflow">
+          The finished workflow as a file you can import into n8n. There is no email form. The steps below
+          explain what each part does and what to fill in.
+        </Download>
         <H2>What you need</H2>
         <UL>
           <LI title="A WhatsApp Business Platform (Cloud API) number.">
             This is Meta's official API, set up through a Meta developer app and a business account.
-            The ordinary WhatsApp Business app cannot pass messages to n8n.
+            The WhatsApp Business app on its own cannot pass messages to n8n.
           </LI>
           <LI title="An n8n instance with a public HTTPS address.">
             Meta has to reach your n8n over the internet to deliver messages. That is either n8n's
@@ -87,36 +91,54 @@ const WhatsappEnquiriesToSheets: React.FC = () => (
         </P>
         <H2>Step 2: connect WhatsApp to n8n</H2>
         <P>
-          In n8n, start a workflow with a WhatsApp trigger and connect it to your Meta app using the
-          credentials n8n asks for. Subscribe it to incoming messages. Meta verifies the address you
-          give it, then starts sending each new message to your workflow. Send yourself a test message
-          and open the trigger's output so you can see the real data you will map next.
+          Import the file into a new n8n workflow. It starts with two webhooks on the same path. Meta uses
+          the first once, to check that the address is yours. New messages arrive on the second. Before you
+          connect anything:
+        </P>
+        <UL>
+          <LI title="Verify token:">replace CHANGE-ME with a long random text.</LI>
+          <LI title="Path:">
+            change whatsapp-enquiries to something hard to guess, in both webhooks. Anyone who knows the
+            full address could add fake rows.
+          </LI>
+          <LI title="Publish the workflow,">
+            then copy the production URL. Meta checks it straight away, and the test URL only works while
+            you are watching.
+          </LI>
+        </UL>
+        <P>
+          In your Meta app, open the WhatsApp configuration page, paste the URL and the verify token, and
+          subscribe to the messages field. If only test events arrive, check that the app is subscribed to
+          your WhatsApp Business account; the{' '}
+          <Ext href="https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.whatsapptrigger/">n8n documentation</Ext>{' '}
+          mentions this too. A Meta app sends to one address only, so do not reuse an app that another tool
+          depends on.
         </P>
         <H2>Step 3: pick out the fields</H2>
         <P>
           Incoming data is nested, so look at the output for the message text, the sender's number,
           the sender's profile name, the message ID and the time. Map each into a clearly named field in
-          a small step so the rest of the flow reads easily. The fields you need usually sit inside the
-          lists called messages and contacts; copy the exact paths from the test output rather than
-          guessing.
+          a small step so the rest of the flow reads easily. In the file, the step called "Pick out the
+          fields" does this. It also drops the delivery and read receipts that Meta sends to the same
+          address.
         </P>
         <Code>{`Received at  <- the message timestamp
 Message ID   <- the unique id of the message
 Name         <- the sender's profile name
 Phone        <- the sender's WhatsApp number
-Message      <- the text (empty for photos, voice notes and documents)
+Message      <- the text or caption, or [image], [audio] and so on
 Type         <- text, image, audio, document...`}</Code>
         <H2>Step 4: add the row</H2>
         <P>
-          Add a Google Sheets step, connect your Google account and choose to append a row. Select the
-          sheet and match each column to the field you prepared. Run the test: one message in, one row
-          out.
+          Open the step called "Add the row", choose your Google credential and paste your sheet ID, the
+          long part of the sheet's web address. The tab must be called Enquiries and the headings must
+          match step 1 exactly. Send a message from another phone: one message in, one row out.
         </P>
         <H2>Step 5: stop duplicates</H2>
         <P>
-          Webhook systems can deliver the same event more than once. Before the append step, check
-          whether the Message ID is already in the sheet, and skip it if so. This one check saves you
-          from a sheet full of double entries.
+          Webhook systems can deliver the same event more than once. The Google Sheets step is set to
+          "append or update" and matches on Message ID, so a repeat updates the same row instead of adding
+          another. It never touches Status, Owner or Notes.
         </P>
         <H2>Step 6: know when it breaks</H2>
         <P>
@@ -126,6 +148,10 @@ Type         <- text, image, audio, document...`}</Code>
           <A to="/blog/n8n-crm-email-triage-workflow">the n8n email triage build</A>; the same habits
           apply here.
         </P>
+        <P>
+          I ran this file in n8n with sample messages, including repeats, photos and voice notes. That was
+          test data, not a live WhatsApp number, so send a few messages of your own before you rely on it.
+        </P>
         <Callout title="Privacy and consent">
           A phone number and a message are personal data. Tell customers their enquiry is recorded,
           keep the sheet shared only with the people who need it, and do not store sensitive details
@@ -134,12 +160,20 @@ Type         <- text, image, audio, document...`}</Code>
         <H2>Things that catch people out</H2>
         <UL>
           <LI>Replies are limited. After a customer messages you there is a time window in which you can
-            answer freely; outside it, WhatsApp requires an approved template message.</LI>
-          <LI>Media messages have no text. Store the type and a note rather than leaving a blank row.</LI>
+            answer without a template; outside it, WhatsApp requires an approved one. Meta has also charged for
+            ordinary replies since October 2026.</LI>
+          <LI>A message can start with "=". The file writes plain text, so a customer's message can never
+            run as a formula in your sheet.</LI>
+          <LI>Media messages have no text. The file writes [image] or [audio] instead of leaving a blank.</LI>
           <LI>Moving a number from the app to the API has consequences for the app. Read Meta's current
             guidance before you do it.</LI>
           <LI>Your n8n address must stay reachable. If it goes down, messages are not logged.</LI>
         </UL>
+        <P>
+          Next step: <A to="/blog/whatsapp-auto-reply-n8n">reply to common questions</A> automatically, or
+          send your <A to="/blog/website-form-to-google-sheets-n8n">website form leads</A> to the same
+          spreadsheet.
+        </P>
         <P>
           Want this set up for your business, with alerts and a handover document? See{' '}
           <A to="/whatsapp-automation-small-business">WhatsApp automation for small business</A> and my{' '}

@@ -4,6 +4,7 @@ import PageTransition from '../../components/PageTransition';
 import SEO from '../../components/SEO';
 import Reveal from '../../components/ui/Reveal';
 import FinalCTA from '../../components/FinalCTA';
+import { PostOffer } from '../../components/ui/PostKit';
 
 /**
  * The first actual article on this site.
@@ -135,7 +136,7 @@ const AiAutomationCost: React.FC = () => (
             <figure className="mt-6 overflow-x-auto">
               <img
                 src="/blog/featured-ai-automation-cost-breakdown.svg"
-                alt="Three cost tiers for AI workflow automation in India: build it yourself at ₹0 to build and ₹500–2,000 a month; one workflow built for you at ₹15,000–60,000 once and ₹500–3,000 a month; a whole function at ₹1.5–5 lakh once and ₹3,000–15,000 a month"
+                alt="Cost tiers: build it yourself ₹0, one workflow ₹15,000–60,000, a whole function ₹1.5–5 lakh, each plus a monthly cost"
                 className="w-full min-w-[700px] border border-border"
                 width={1200}
                 height={630}
@@ -218,7 +219,7 @@ const AiAutomationCost: React.FC = () => (
             <figure className="mt-8 overflow-x-auto">
               <img
                 src="/blog/supporting-monthly-bill-split.svg"
-                alt="The monthly bill for one running automation: n8n Cloud Starter about ₹2,100, Google Gemini free tier ₹0, Google Sheets Telegram and LinkedIn ₹0, total about ₹2,100 a month"
+                alt="Monthly bill for one automation: n8n Cloud Starter about ₹2,100; Gemini free tier, Sheets, Telegram and LinkedIn ₹0"
                 className="w-full min-w-[700px] border border-border"
                 width={1200}
                 height={600}
@@ -327,12 +328,13 @@ const AiAutomationCost: React.FC = () => (
           <Reveal>
             <P>
               I build these from Surat, mostly for small teams who have one job eating a person’s
-              morning. If you want to know what your specific case would cost,{' '}
+              morning. If you want to know what your specific case would cost, tell me{' '}
               <Link className="underline decoration-border underline-offset-4 hover:text-wire hover:decoration-wire" to="/contact">
-                tell me what the job is
+                what the job is
               </Link>{' '}
               and I will give you a number, or tell you it isn’t worth automating.
             </P>
+            <PostOffer path="/blog/ai-workflow-automation-cost-small-business" />
             <p className="mt-10 border-t border-border pt-6">
               <Link
                 className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-muted hover:text-wire"

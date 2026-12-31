@@ -137,7 +137,7 @@ const AiChatbotSmallBusiness: React.FC = () => (
         </UL>
         <P>
           I go deeper on these decisions in{' '}
-          <A to="/blog/ai-agent-that-survives-real-users">how to build an AI agent that survives real users</A>.
+          <A to="/blog/ai-agent-that-survives-real-users">the AI agent checklist</A>.
           If you want help deciding whether a chatbot fits your business, look at my{' '}
           <A to="/services">services</A> or <A to="/contact">send me a message</A>; I will tell you if
           it is not the right tool.

@@ -23,6 +23,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderPages } from './render-pages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -190,11 +191,8 @@ const AUTOMATION = readAutomation();
 /**
  * A blog post's questions and answers, out of the post component itself.
  *
- * The prose is JSX and there is no sane way to lift it without rendering the
- * app, so the articles still reach a no-JS crawler as a summary. The answers
- * are the exception: they are already plain strings in a `FAQS` array, they are
- * the most quotable passage in either post, and a crawler that reads nothing
- * else should still read those.
+ * Used for the FAQPage markup. The visible text of the article, answers
+ * included, comes from rendering the component (see render-pages.mjs).
  */
 const readPostFaq = (relPath) => {
   try {
@@ -647,6 +645,15 @@ const PROJECTS = (() => {
 // The books on /books, read from the same lib/books.ts the page renders.
 const BOOKS = readLiteral('lib/books.ts', 'BOOKS');
 
+/**
+ * Pages whose static HTML is the component itself: every article and landing
+ * page (postFaq names the file), plus routes that name one in `page`.
+ */
+const RENDERED = await renderPages(
+  root,
+  routes.filter((r) => r.postFaq || r.page).map((r) => ({ path: r.path, file: r.postFaq || r.page })),
+);
+
 const buildBody = (route) => {
   // navLabel, not the page title: a title is written to fill 50-60 characters
   // in a result listing, which makes a six-word anchor when reused as link
@@ -690,15 +697,6 @@ const buildBody = (route) => {
   // Inline FAQs from site.routes.json — rendered as a visible dl for crawlers.
   const pageFaqHtml = route.pageFaq?.length
     ? `<h2>Frequently asked questions</h2><dl>${route.pageFaq
-        .map((item) => `<dt>${esc(item.q)}</dt><dd>${esc(item.a)}</dd>`)
-        .join('')}</dl>`
-    : '';
-
-  // A post's answers, which is as much of an article as can be lifted without
-  // rendering the app. Opt-in by naming the file, so adding a post is one line.
-  const postFaq = route.postFaq ? readPostFaq(route.postFaq) : [];
-  const postFaqHtml = postFaq.length
-    ? `<h2>Frequently asked questions</h2><dl>${postFaq
         .map((item) => `<dt>${esc(item.q)}</dt><dd>${esc(item.a)}</dd>`)
         .join('')}</dl>`
     : '';
@@ -796,13 +794,7 @@ const buildBody = (route) => {
         .join('')}</ul>`
     : '';
 
-  // /privacy and /terms are hideFromNav, so the nav above never links them. The
-  // client-rendered Footer does, but a crawler that reads this static HTML saw
-  // no <a> to either page and reported both as Ahrefs "orphan pages". The legal
-  // links below are rendered on every page for that reason.
-  return `
-      <main>
-        <h1>${esc(route.heading || route.title.split('|')[0].trim())}</h1>
+  const summary = `<h1>${esc(route.heading || route.title.split('|')[0].trim())}</h1>
         <p>${esc(route.lead || route.description)}</p>
         ${linksHtml}
         ${route.points?.length ? `<h2>${esc(route.pointsHeading || 'Highlights')}</h2><ul>${route.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
@@ -811,10 +803,27 @@ const buildBody = (route) => {
         ${diagramsHtml}
         ${faqHtml}
         ${pageFaqHtml}
-        ${postFaqHtml}
         ${relatedHtml}
         ${booksHtml}
-        ${studyHtml}
+        ${studyHtml}`;
+
+  const rendered = RENDERED.get(route.path);
+  // Questions marked up as FAQPage have to be on the page. Most components show
+  // their own; add the manifest's only when this one does not.
+  const faqShown = !route.pageFaq?.length || rendered?.includes(esc(route.pageFaq[0].q));
+  const content = rendered
+    ? `${rendered}
+        ${faqShown ? '' : pageFaqHtml}
+        ${rendered.includes('Keep reading') ? '' : relatedHtml}`
+    : null;
+
+  // /privacy and /terms are hideFromNav, so the nav above never links them. The
+  // client-rendered Footer does, but a crawler that reads this static HTML saw
+  // no <a> to either page and reported both as Ahrefs "orphan pages". The legal
+  // links below are rendered on every page for that reason.
+  return `
+      <main>
+        ${content ?? summary}
         <p>Akshay Mahajan — full-stack &amp; AI web developer, Surat, Gujarat, India.
           <a href="mailto:akshaymad0608@gmail.com">akshaymad0608@gmail.com</a> ·
           <a href="tel:+917600885080">+91 76008 85080</a></p>

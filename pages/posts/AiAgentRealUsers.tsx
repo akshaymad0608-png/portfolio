@@ -141,7 +141,7 @@ const AiAgentRealUsers: React.FC = () => (
         <P>
           Building an agent for a real business and want it done carefully? Read{' '}
           <A to="/ai-guide">the plain-English AI guide</A> first, or{' '}
-          <A to="/contact">tell me what it should do</A>.
+          tell me <A to="/contact">what it should do</A>.
         </P>
       </Reveal>
 

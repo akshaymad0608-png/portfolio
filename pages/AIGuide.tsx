@@ -433,11 +433,7 @@ const AIGuide: React.FC = () => (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {WATCH.map((v, i) => (
             <Reveal key={v.label} delay={i * 0.06}>
-              <a
-                href={`https://www.youtube.com/results?search_query=${encodeURIComponent(v.q)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-cards transition-all hover:-translate-y-0.5 hover:border-wire/40"
+              <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-cards transition-all hover:-translate-y-0.5 hover:border-wire/40"
               >
                 <div className="relative flex aspect-video items-center justify-center overflow-hidden bg-ink">
                   <div className="absolute inset-0 blueprint opacity-40" aria-hidden="true" />
@@ -448,11 +444,18 @@ const AIGuide: React.FC = () => (
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className="font-display text-[16px] font-bold text-text">{v.label}</h3>
                   <p className="mt-1 text-[13.5px] text-textSecondary">{v.topic}</p>
-                  <span className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-wire">
+                  {/* The ::after covers the card, so the whole card still opens the link. */}
+                  <a
+                    href={`https://www.youtube.com/results?search_query=${encodeURIComponent(v.q)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Watch: ${v.label}`}
+                    className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-wire after:absolute after:inset-0 after:content-['']"
+                  >
                     Watch <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
-                  </span>
+                  </a>
                 </div>
-              </a>
+              </div>
             </Reveal>
           ))}
         </div>

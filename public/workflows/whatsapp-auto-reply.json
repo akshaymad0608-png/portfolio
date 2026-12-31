@@ -1,0 +1,488 @@
+{
+  "name": "WhatsApp auto-reply from a Google Sheet",
+  "nodes": [
+    {
+      "id": "8c13782b-75ae-5f54-b42a-b4c67d28772c",
+      "name": "Meta checks the address",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -700,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "whatsapp-auto-reply",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "6feceeba-2bb3-5cfa-9bc8-a86c33e0d35d"
+    },
+    {
+      "id": "1adde5e2-5388-56f4-953a-c173b3040736",
+      "name": "Your verify token",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -460,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b5dc8495-8aad-5b30-bdaa-95468d76509a",
+              "name": "verify_token",
+              "value": "CHANGE-ME",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "0600ab81-0ffc-5cf8-b356-1d888870c22d",
+      "name": "Token matches?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -220,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "88ce865f-7d20-5be6-9b1c-1fe7992a657b",
+              "leftValue": "={{ $json.query['hub.verify_token'] }}",
+              "rightValue": "={{ $json.verify_token }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "33d00f76-3f1b-5172-b46e-ac436a72f905",
+              "leftValue": "={{ $json.verify_token }}",
+              "rightValue": "CHANGE-ME",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "cf8aa5f3-f94f-5f8d-a167-1552d6d44377",
+      "name": "Send back the challenge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        20,
+        -100
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "4b473b96-0be0-502d-8fca-ad82206eabf9",
+      "name": "Refuse",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        20,
+        100
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "forbidden",
+        "options": {
+          "responseCode": 403
+        }
+      }
+    },
+    {
+      "id": "f2ef85d7-676e-501d-aa79-f41a9c278709",
+      "name": "New WhatsApp message",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -700,
+        360
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-auto-reply",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "e1a55a8c-1b8a-50d9-875c-dce093ae91bc"
+    },
+    {
+      "id": "a70ee2b5-900d-5f68-9afd-58f429a92b1e",
+      "name": "Pick out the fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -460,
+        360
+      ],
+      "parameters": {
+        "jsCode": "// One item per incoming customer message. Delivery and read receipts end here.\nconst PHONE_NUMBER_ID = ''; // optional: paste yours to ignore payloads for any other number\n\nconst rows = [];\nfor (const item of $input.all()) {\n  for (const entry of item.json.body?.entry ?? []) {\n    for (const change of entry.changes ?? []) {\n      const value = change.value ?? {};\n      if (PHONE_NUMBER_ID && value.metadata?.phone_number_id !== PHONE_NUMBER_ID) continue;\n      for (const msg of value.messages ?? []) {\n        if (msg.type === 'reaction') continue;\n        const contact = (value.contacts ?? []).find((c) => c.wa_id === msg.from) ?? value.contacts?.[0];\n        const media = msg[msg.type] ?? {};\n        const text =\n          msg.text?.body ??\n          msg.button?.text ??\n          msg.interactive?.button_reply?.title ??\n          msg.interactive?.list_reply?.title ??\n          media.caption ??\n          '';\n        rows.push({\n          json: {\n            'Received at': DateTime.fromSeconds(Number(msg.timestamp)).setZone('Asia/Kolkata').toFormat('yyyy-MM-dd HH:mm:ss'),\n            'Message ID': msg.id,\n            Name: contact?.profile?.name ?? '',\n            Phone: msg.from ?? '',\n            Message: text || `[${msg.type}]`,\n            Type: msg.type,\n          },\n        });\n      }\n    }\n  }\n}\nreturn rows;"
+      }
+    },
+    {
+      "id": "403b78fd-0241-56af-b9d5-c51439ad09b6",
+      "name": "Read your answers",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -220,
+        360
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PASTE-YOUR-SHEET-ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Replies"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "c6584bef-2007-5e4e-bf17-40fd6cb327ee",
+      "name": "Choose a reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20,
+        360
+      ],
+      "parameters": {
+        "jsCode": "// Finds the first row in the Replies tab whose keyword is in the message.\n// No match means a person answers: the customer gets HANDOFF once a day.\nconst HANDOFF = 'Thanks for your message. We have it, and a person will reply soon.';\nconst MAX_AGE_MINUTES = 60; // after an outage, do not answer old messages\n\nconst words = (s) => ` ${String(s ?? '').toLowerCase().replace(/[^\\p{L}\\p{M}\\p{N}]+/gu, ' ').trim()} `;\nconst answers = $input.all()\n  .map((i) => ({\n    keywords: String(i.json.Keywords ?? '').split(',').map(words).filter((k) => k.trim()),\n    reply: String(i.json.Reply ?? '').trim(),\n  }))\n  .filter((a) => a.keywords.length && a.reply);\n\nconst now = DateTime.now().setZone('Asia/Kolkata');\nreturn $('Pick out the fields').all().map(({ json }) => {\n  const text = words(json.Message);\n  const hit = json.Type === 'text' ? answers.find((a) => a.keywords.some((k) => text.includes(k))) : undefined;\n  const sent = DateTime.fromFormat(json['Received at'], 'yyyy-MM-dd HH:mm:ss', { zone: 'Asia/Kolkata' });\n  return {\n    json: {\n      ...json,\n      Reply: hit ? hit.reply : HANDOFF,\n      'Needs a person': hit ? 'no' : 'YES',\n      fresh: now.diff(sent, 'minutes').minutes <= MAX_AGE_MINUTES,\n      once_key: hit ? json['Message ID'] : `${json.Phone}|${now.toISODate()}`,\n    },\n  };\n});"
+      }
+    },
+    {
+      "id": "2acdee97-d9ea-59a3-82d9-5d0765cf8ba4",
+      "name": "Log it",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        260,
+        360
+      ],
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PASTE-YOUR-SHEET-ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Enquiries"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Message ID"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "ignoreIt"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "365d0ac3-4e47-5a73-bcc7-0d3c8638bdbb",
+      "name": "Back to the full item",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        360
+      ],
+      "parameters": {
+        "jsCode": "return $('Choose a reply').all().filter((i) => i.json.fresh);"
+      }
+    },
+    {
+      "id": "32989aaf-e292-5f22-972b-8958f877aeed",
+      "name": "Reply only once",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        700,
+        360
+      ],
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.once_key }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "101d1056-7116-5b79-869a-d5f2f267259c",
+      "name": "Send the reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v23.0/PASTE-YOUR-PHONE-NUMBER-ID/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $json.Phone, type: 'text', text: { preview_url: false, body: $json.Reply.slice(0, 4000) } }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "06e5b29f-4cb6-5beb-a765-ae2c777a7f47",
+      "name": "Needs a person?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        940,
+        460
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f4bb8627-7caa-5344-a02d-f831fafbf9ee",
+              "leftValue": "={{ $json['Needs a person'] }}",
+              "rightValue": "YES",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d6bdc4f3-0ca5-597e-8e8d-70ca1c8991d1",
+      "name": "Tell me on Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1180,
+        460
+      ],
+      "parameters": {
+        "chatId": "PASTE-YOUR-CHAT-ID",
+        "text": "=WhatsApp enquiry needs you\n{{ $json.Name }} ({{ $json.Phone }})\n{{ $json.Message.slice(0, 500) }}\nhttps://wa.me/{{ $json.Phone }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "d736d365-e7e0-5d67-9c58-ca1c19372105",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1180,
+        -120
+      ],
+      "parameters": {
+        "content": "## WhatsApp auto-reply from a Google Sheet\n\n**1. Sheet, tab `Replies`.** Header row: `Keywords | Reply`\nExample: `price, rate, kitna, bhav` | `Our price list: ...`\n\n**2. Sheet, tab `Enquiries`.** Header row:\n`Received at | Message ID | Name | Phone | Message | Type | Reply | Needs a person | Status | Notes`\n\n**3. Both Google Sheets nodes.** Choose your credential and paste your sheet ID.\n\n**4. Send the reply.** Choose your WhatsApp credential and paste your phone number ID in the URL. Change `v23.0` if your Meta app shows a newer version.\n\n**5. Your verify token.** Replace `CHANGE-ME` with a long random text.\n\n**6. Both webhooks.** Change the path to something hard to guess. Use the same path in both.\n\n**7. Telegram** is optional. Delete the last two nodes if you do not want alerts.\n\n**8. Publish**, then paste the production URL and token into your Meta app: WhatsApp > Configuration. Subscribe to `messages`.\n\nGuide: akshay.website/blog/whatsapp-auto-reply-n8n",
+        "width": 420,
+        "height": 760,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Meta checks the address": {
+      "main": [
+        [
+          {
+            "node": "Your verify token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your verify token": {
+      "main": [
+        [
+          {
+            "node": "Token matches?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token matches?": {
+      "main": [
+        [
+          {
+            "node": "Send back the challenge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refuse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New WhatsApp message": {
+      "main": [
+        [
+          {
+            "node": "Pick out the fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick out the fields": {
+      "main": [
+        [
+          {
+            "node": "Read your answers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read your answers": {
+      "main": [
+        [
+          {
+            "node": "Choose a reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose a reply": {
+      "main": [
+        [
+          {
+            "node": "Log it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log it": {
+      "main": [
+        [
+          {
+            "node": "Back to the full item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Back to the full item": {
+      "main": [
+        [
+          {
+            "node": "Reply only once",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply only once": {
+      "main": [
+        [
+          {
+            "node": "Send the reply",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Needs a person?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs a person?": {
+      "main": [
+        [
+          {
+            "node": "Tell me on Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "active": false
+}

@@ -222,7 +222,7 @@ const Pricing: React.FC = () => {
                   to="/blog/ai-workflow-automation-cost-small-business"
                   className="font-medium text-textSecondary underline decoration-wire/40 underline-offset-4 transition-colors hover:text-wire"
                 >
-                  what one workflow actually costs in India
+                  what one workflow costs
                 </Link>
               </p>
               {/* The packaged retainer plans live on their own page — this is a
@@ -247,7 +247,7 @@ const Pricing: React.FC = () => {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 font-semibold text-wire hover:underline"
           >
-            Get a quote on a call <ArrowRight size={15} />
+            Get a quote <ArrowRight size={15} />
           </a>
         </p>
       </Reveal>
