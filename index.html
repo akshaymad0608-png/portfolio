@@ -35,6 +35,11 @@
       #root > main { max-width: 900px; margin: 0 auto; padding: 144px 24px 0; text-align: center; font-family: Inter, system-ui, sans-serif; }
       #root > main > h1 { margin: 0; font: 400 48px/1.01 'Instrument Serif', Georgia, serif; letter-spacing: -0.03em; }
       #root > main > p { max-width: 620px; margin: 24px auto 0; font-size: 17px; line-height: 1.65; color: #3B465C; }
+      /* .doc: a full page rendered at build time (scripts/render-pages.mjs), which reads left-aligned. */
+      #root > main.doc { text-align: left; }
+      #root > main.doc > p { max-width: none; }
+      #root > main.doc img { max-width: 100%; height: auto; }
+      #root > main.doc pre { overflow-x: auto; }
       @media (min-width: 640px) { #root > main > h1 { font-size: 68px; } }
       @media (min-width: 768px) { #root > main > h1 { font-size: 88px; } }
     </style>

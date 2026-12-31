@@ -822,7 +822,7 @@ const buildBody = (route) => {
   // no <a> to either page and reported both as Ahrefs "orphan pages". The legal
   // links below are rendered on every page for that reason.
   return `
-      <main>
+      <main${content ? ' class="doc"' : ''}>
         ${content ?? summary}
         <p>Akshay Mahajan — full-stack &amp; AI web developer, Surat, Gujarat, India.
           <a href="mailto:akshaymad0608@gmail.com">akshaymad0608@gmail.com</a> ·

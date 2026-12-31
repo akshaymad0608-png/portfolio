@@ -45,7 +45,7 @@ const clean = (html) =>
     .replace(/<svg[\s\S]*?<\/svg>/g, '')
     .replace(/<span[^>]*><\/span>/g, '')
     .replace(/\s(?:class|style|aria-hidden|tabindex)="[^"]*"/g, '')
-    .replace(/<\/?(?:div|section|article|span)(?:\s[^>]*)?>/g, ' ')
+    .replace(/<\/?(?:div|section|article|header|span)(?:\s[^>]*)?>/g, ' ')
     // Whitespace means something inside <pre>, and nowhere else.
     .split(/(<pre>[\s\S]*?<\/pre>)/)
     .map((part) => (part.startsWith('<pre>') ? part : part.replace(/[\s\u00a0]+/g, ' ')))
